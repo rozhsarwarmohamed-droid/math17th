@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>17.2 Pattern and Symmetry</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+:root {
+  --parchment:        #f5edd6;
+  --parchment-mid:    #ede0bc;
+  --parchment-dark:   #e8d9b8;
+  --parchment-darker: #d4c08a;
+  --ink:              #2c1f0e;
+  --ink-light:        #5a3e1b;
+  --red:              #8b1a1a;
+  --blue:             #1a3a6b;
+  --gold:             #b8860b;
+  --teal:             #1a6b5a;
+  --border:           #c4a45a;
+}
+
+*  { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { height: 100dvh; overflow: hidden; }
+
+body {
+  font-family: 'Lora', Georgia, serif;
+  background-color: var(--parchment);
+  color: var(--ink);
+  height: 100dvh;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 50%, rgba(180,140,60,.06) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23b8860b' stroke-width='0.4' opacity='0.11'%3E%3Crect x='10' y='10' width='100' height='100' rx='2'/%3E%3Crect x='20' y='20' width='80' height='80' rx='2'/%3E%3Cpolygon points='60,15 105,60 60,105 15,60'/%3E%3Cpolygon points='60,28 92,60 60,92 28,60'/%3E%3Ccircle cx='60' cy='60' r='10'/%3E%3Ccircle cx='60' cy='60' r='4'/%3E%3Cline x1='60' y1='10' x2='60' y2='110'/%3E%3Cline x1='10' y1='60' x2='110' y2='60'/%3E%3Ccircle cx='10' cy='10' r='2.5'/%3E%3Ccircle cx='110' cy='10' r='2.5'/%3E%3Ccircle cx='10' cy='110' r='2.5'/%3E%3Ccircle cx='110' cy='110' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border: 10px solid transparent;
+  border-image: repeating-linear-gradient(90deg, var(--gold) 0px, var(--gold) 8px, transparent 8px, transparent 16px) 10;
+  opacity: 0.2;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position: relative;
+  z-index: 10;
+  width: 82px;
+  height: 100%;
+  min-height: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 24px;
+  gap: 4px;
+  background: linear-gradient(180deg, #6b1a1a 0%, #4a0f0f 45%, #2c0808 100%);
+  border-right: 3px solid var(--gold);
+  overflow-y: scroll;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: var(--gold);
+  opacity: 0.75;
+  margin-bottom: 12px;
+}
+
+.nav-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184,134,11,0.4);
+  background: rgba(255,255,255,0.04);
+  color: rgba(245,237,214,0.85);
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.15;
+  text-align: center;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn .icon { font-size: 20px; line-height: 1; }
+.nav-btn:active { transform: scale(0.92); }
+.nav-btn.active, .nav-btn:hover {
+  background: rgba(184,134,11,0.25);
+  border-color: var(--gold);
+  color: #ffd700;
+}
+
+/* ── MAIN ── */
+#main {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+  padding: 26px 30px 140px;
+}
+#main::-webkit-scrollbar { width: 5px; }
+#main::-webkit-scrollbar-track { background: var(--parchment-dark); }
+#main::-webkit-scrollbar-thumb { background: var(--parchment-darker); border-radius: 3px; }
+
+/* ── SECTIONS ── */
+.section { display: none; }
+.section.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── HEADER ── */
+.lesson-header {
+  text-align: center;
+  margin-bottom: 26px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--parchment-darker);
+  position: relative;
+}
+.lesson-header::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 50%;
+  transform: translateX(-50%);
+  width: 48px; height: 5px;
+  background: var(--gold);
+  opacity: 0.35;
+  border-radius: 3px;
+}
+.unit-badge {
+  display: inline-block;
+  background: var(--red);
+  color: #fdf0d5;
+  font-family: 'Cinzel', serif;
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  margin-bottom: 9px;
+}
+h1 { font-family:'Cinzel',serif; font-size:23px; font-weight:700; color:var(--ink); line-height:1.3; }
+h2 { font-family:'Cinzel',serif; font-size:16px; font-weight:600; color:var(--blue); margin-bottom:12px; }
+h3 { font-family:'Lora',serif; font-size:14.5px; font-weight:600; color:var(--ink-light); margin-bottom:9px; }
+p  { font-size:14.5px; line-height:1.75; margin-bottom:9px; }
+
+/* ── OBJECTIVES ── */
+.obj-box {
+  background: rgba(26,58,107,0.06);
+  border: 1.5px solid rgba(26,58,107,0.2);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.obj-box h3 { color:var(--blue); font-family:'Cinzel',serif; font-size:12px; letter-spacing:1.2px; margin-bottom:10px; }
+.obj-box ul { list-style:none; }
+.obj-box li { font-size:14px; line-height:1.6; padding:4px 0 4px 22px; position:relative; color:var(--ink-light); }
+.obj-box li::before { content:'❧'; position:absolute; left:0; color:var(--gold); }
+
+/* ── CARD ── */
+.card {
+  background: rgba(255,253,245,0.78);
+  border: 1px solid var(--parchment-darker);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+/* ── ORNAMENT ── */
+.orn { text-align:center; color:var(--gold); font-size:17px; opacity:0.55; margin:16px 0; letter-spacing:9px; }
+
+/* ── KEY WORD CARDS ── */
+.kw-card {
+  background: var(--parchment-dark);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.kw-card:hover { background:var(--gold); color:#fff; border-color:var(--gold); }
+.kw-def {
+  display: none;
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-light);
+  margin-top: 8px;
+  font-style: italic;
+  background: rgba(255,255,255,0.55);
+  border-radius: 6px;
+  padding: 7px 11px;
+  border-left: 3px solid var(--gold);
+  line-height: 1.65;
+}
+
+/* ── COLOUR SQUARES ── */
+.sq {
+  width: 44px; height: 44px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(0,0,0,0.14);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  transition: all 0.2s;
+  cursor: default;
+  flex-shrink: 0;
+}
+.sq.orange  { background:#e8793a; border-color:#c4551a; }
+.sq.blue-sq { background:#2a6cb5; border-color:#1a4d8a; }
+.sq.yellow  { background:#e8c23a; border-color:#c49a1a; }
+.sq.red-sq  { background:#b52a2a; border-color:#8a1a1a; }
+.sq.empty {
+  background: var(--parchment-dark);
+  border: 2px dashed var(--border);
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 20px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sq.empty:hover { background: rgba(184,134,11,0.13); }
+.sq.placed { cursor: default; }
+
+/* ── COLOUR PICKER ── */
+.cp-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.cp-label { font-size:13px; font-style:italic; color:var(--ink-light); }
+.cp-btn {
+  width: 40px; height: 40px;
+  border-radius: 7px;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+.cp-btn.sel { border-color:var(--ink) !important; transform:scale(1.18); }
+.cp-btn.erase {
+  background: #e8d9b8;
+  border: 2px dashed #aaa !important;
+  font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+  color: #777;
+}
+
+/* ── BUTTONS ── */
+.tool-btn {
+  padding: 9px 17px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--parchment-dark);
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: all 0.18s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+}
+.tool-btn:hover, .tool-btn.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+.tool-btn.danger:hover { background:var(--red); border-color:var(--red); color:#fff; }
+
+.act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px;
+  border-radius: 20px;
+  border: none;
+  font-family: 'Cinzel', serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+}
+.act-btn:active { transform: scale(0.95); }
+.act-btn.gold  { background:var(--gold);  color:#2c1f0e; }
+.act-btn.red   { background:var(--red);   color:#fdf0d5; }
+.act-btn.teal  { background:var(--teal);  color:#fdf0d5; }
+.act-btn.blue  { background:var(--blue);  color:#fdf0d5; }
+.act-btn:hover { filter: brightness(1.09); }
+
+/* ── FEEDBACK ── */
+.feedback {
+  display: none;
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.55;
+  margin-top: 10px;
+  padding: 9px 13px;
+  border-radius: 7px;
+}
+.feedback.ok  { background:rgba(26,107,90,.12);  color:var(--teal); border-left:3px solid var(--teal); }
+.feedback.no  { background:rgba(139,26,26,.1);   color:var(--red);  border-left:3px solid var(--red); }
+.feedback.tip { background:rgba(184,134,11,.12); color:#7a5800;     border-left:3px solid var(--gold); }
+
+/* ── REDUCE GRID ── */
+#reduce-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(4, 46px);
+  grid-template-rows:    repeat(4, 46px);
+  gap: 5px;
+  margin: 14px 0;
+}
+.rsq {
+  width:46px; height:46px;
+  border-radius: 6px;
+  background: #e8793a;
+  border: 1.5px solid #c4551a;
+  transition: opacity 0.4s, background 0.4s, border-color 0.4s;
+}
+.rsq.gone {
+  background: transparent;
+  border: 2px dashed rgba(196,164,90,.22);
+  opacity: 0.3;
+}
+.seq-display {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  color: var(--ink-light);
+  margin: 8px 0 4px;
+}
+.seq-display .big { font-size:26px; font-weight:700; color:var(--red); }
+
+/* ── CLOUD INPUTS ── */
+.cloud-steps { display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+.cloud-row   { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.num-eq {
+  font-family: 'Lora', serif;
+  font-size: 14.5px;
+  color: var(--ink);
+  padding: 5px 10px;
+  background: var(--parchment-dark);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.ans-input {
+  width: 58px; height: 44px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
+  background: #fff8f0;
+  font-family: 'Lora', serif;
+  font-size: 16px;
+  color: var(--ink);
+  text-align: center;
+  touch-action: manipulation;
+  transition: border-color 0.18s;
+}
+.ans-input:focus   { outline:none; border-color:var(--blue); }
+.ans-input.correct { border-color:var(--teal); background:rgba(26,107,90,.08); }
+.ans-input.wrong   { border-color:var(--red);  background:rgba(139,26,26,.07); }
+
+/* ── CANVASES ── */
+#sym-canvas, #stamp-canvas {
+  display: block;
+  border: 2px solid var(--parchment-darker);
+  border-radius: 10px;
+  background: #fff8f0;
+  touch-action: none;
+  max-width: 100%;
+}
+#sym-canvas   { margin:0 auto; cursor:default; }
+#stamp-canvas { cursor:crosshair; }
+
+.sym-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:13px; align-items:center; }
+
+/* ── STAMP PALETTE ── */
+.stamp-palette { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:11px; }
+.stamp-opt {
+  padding: 9px 13px;
+  border-radius: 8px;
+  border: 2.5px solid transparent;
+  background: var(--parchment-dark);
+  cursor: pointer;
+  transition: all 0.15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 52px;
+}
+.stamp-opt.sel { border-color:var(--blue); background:rgba(26,58,107,0.1); }
+
+/* ── QUIZ ── */
+.score-wrap { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.score-label { font-size:14px; color:var(--ink-light); white-space:nowrap; }
+.score-track {
+  flex:1; height:14px;
+  background: var(--parchment-dark);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.score-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  border-radius: 20px;
+  transition: width 0.45s ease;
+  width: 0%;
+}
+.pip-row { display:flex; gap:6px; align-items:center; margin-bottom:18px; }
+.pip { width:11px; height:11px; border-radius:50%; background:var(--parchment-darker); transition:background 0.3s; }
+.pip.done { background:var(--teal); }
+
+.q-card {
+  background: rgba(255,253,245,0.78);
+  border: 1px solid var(--parchment-darker);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.q-text { font-size:15px; font-weight:600; color:var(--ink); margin-bottom:12px; line-height:1.5; }
+.q-opts { display:flex; flex-direction:column; gap:8px; }
+.q-opt {
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--parchment-dark);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.18s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  text-align: left;
+  min-height: 48px;
+}
+.q-opt:hover     { background:rgba(26,58,107,.1); border-color:var(--blue); }
+.q-opt.correct   { background:rgba(26,107,90,.15); border-color:var(--teal); color:var(--teal); font-weight:600; }
+.q-opt.wrong     { background:rgba(139,26,26,.1);  border-color:var(--red);  color:var(--red); }
+
+.q-fb {
+  font-size: 13px;
+  font-style: italic;
+  margin-top: 9px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: none;
+  line-height: 1.55;
+}
+.q-fb.show { display:block; }
+.q-fb.ok   { background:rgba(26,107,90,.12);  color:var(--teal); border-left:3px solid var(--teal); }
+.q-fb.no   { background:rgba(139,26,26,.1);   color:var(--red);  border-left:3px solid var(--red); }
+
+.q5-img {
+  border-radius: 8px;
+  background: #fff8f0;
+  border: 2.5px solid var(--border);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s, border-width 0.15s;
+  display: block;
+}
+.q5-img:hover   { border-color:var(--blue); }
+.q5-img.correct { border-color:var(--teal) !important; border-width:3px; }
+.q5-img.wrong   { border-color:var(--red)  !important; border-width:3px; }
+
+#quiz-final {
+  display: none;
+  text-align: center;
+  padding: 28px 20px;
+  margin-top: 14px;
+  background: rgba(255,253,245,0.78);
+  border: 1px solid var(--parchment-darker);
+  border-radius: 14px;
+}
+.final-stars { font-size:40px; margin-bottom:12px; display:block; animation: pop 0.45s ease; }
+.final-title { font-family:'Cinzel',serif; font-size:20px; color:var(--gold); margin-bottom:8px; }
+.final-sub   { font-size:14px; color:var(--ink-light); }
+@keyframes pop { 0%{transform:scale(0)} 60%{transform:scale(1.28)} 100%{transform:scale(1)} }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar" aria-label="Lesson navigation">
+  <div class="sidebar-label">17.2</div>
+  <button class="nav-btn active" onclick="go('intro',this)" aria-label="Introduction">
+    <span class="icon">📖</span><span>Intro</span>
+  </button>
+  <button class="nav-btn" onclick="go('keywords',this)" aria-label="Key Words">
+    <span class="icon">🔑</span><span>Words</span>
+  </button>
+  <button class="nav-btn" onclick="go('extend',this)" aria-label="Extend a Pattern">
+    <span class="icon">➕</span><span>Extend</span>
+  </button>
+  <button class="nav-btn" onclick="go('reduce',this)" aria-label="Reduce a Pattern">
+    <span class="icon">➖</span><span>Reduce</span>
+  </button>
+  <button class="nav-btn" onclick="go('clouds',this)" aria-label="Cloud Patterns">
+    <span class="icon">☁️</span><span>Clouds</span>
+  </button>
+  <button class="nav-btn" onclick="go('symmetry',this)" aria-label="Lines of Symmetry">
+    <span class="icon">🔶</span><span>Sym.</span>
+  </button>
+  <button class="nav-btn" onclick="go('stamp',this)" aria-label="Create a Pattern">
+    <span class="icon">🎨</span><span>Create</span>
+  </button>
+  <button class="nav-btn" onclick="go('quiz',this)" aria-label="Review Quiz">
+    <span class="icon">✅</span><span>Quiz</span>
+  </button>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ═══ INTRO ═══ -->
+<section id="intro" class="section active">
+  <div class="lesson-header">
+    <div class="unit-badge">Cambridge Primary Mathematics · Grade 3</div>
+    <h1>17.2 Pattern and Symmetry</h1>
+  </div>
+
+  <div class="obj-box">
+    <h3>WE ARE GOING TO…</h3>
+    <ul>
+      <li>Start with a pattern and extend or shorten it</li>
+      <li>Use horizontal and vertical lines of symmetry to recognise and make patterns</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What is a Pattern?</h2>
+    <p>Patterns can be made in many different ways. One way is to use <strong>symmetry</strong>. When a pattern has symmetry, one side is a <em>mirror image</em> of the other.</p>
+    <p>Look at this Kurdish carpet — it has <strong>both</strong> vertical and horizontal lines of symmetry. Can you see how the left half mirrors the right half?</p>
+    <div style="margin:16px 0;">
+      <svg viewBox="0 0 420 290" width="100%" style="border-radius:10px; border:2.5px solid var(--border); display:block;">
+        <rect width="420" height="290" fill="#8b1a1a"/>
+        <rect x="14" y="14" width="392" height="262" fill="#f5edd6"/>
+        <rect x="26" y="26" width="368" height="238" fill="#1a3a6b"/>
+        <!-- border dots -->
+        <g fill="#e8c23a" opacity="0.5">
+          <circle cx="70" cy="20" r="4"/><circle cx="120" cy="20" r="4"/><circle cx="170" cy="20" r="4"/>
+          <circle cx="210" cy="20" r="4"/><circle cx="250" cy="20" r="4"/><circle cx="300" cy="20" r="4"/><circle cx="350" cy="20" r="4"/>
+          <circle cx="70" cy="270" r="4"/><circle cx="120" cy="270" r="4"/><circle cx="170" cy="270" r="4"/>
+          <circle cx="210" cy="270" r="4"/><circle cx="250" cy="270" r="4"/><circle cx="300" cy="270" r="4"/><circle cx="350" cy="270" r="4"/>
+          <circle cx="20" cy="70" r="4"/><circle cx="20" cy="120" r="4"/><circle cx="20" cy="145" r="4"/><circle cx="20" cy="170" r="4"/><circle cx="20" cy="220" r="4"/>
+          <circle cx="400" cy="70" r="4"/><circle cx="400" cy="120" r="4"/><circle cx="400" cy="145" r="4"/><circle cx="400" cy="170" r="4"/><circle cx="400" cy="220" r="4"/>
+        </g>
+        <!-- medallion -->
+        <polygon points="210,52 316,145 210,238 104,145" fill="#8b1a1a"/>
+        <polygon points="210,70 294,145 210,220 126,145" fill="#e8c23a" opacity="0.88"/>
+        <polygon points="210,90 274,145 210,200 146,145" fill="#8b1a1a"/>
+        <polygon points="210,110 254,145 210,180 166,145" fill="#f5edd6"/>
+        <circle cx="210" cy="145" r="22" fill="#8b1a1a"/>
+        <circle cx="210" cy="145" r="13" fill="#e8c23a"/>
+        <circle cx="210" cy="145" r="6"  fill="#8b1a1a"/>
+        <!-- corner ornaments -->
+        <polygon points="60,58 80,78 60,98 40,78"   fill="#e8c23a" opacity="0.75"/>
+        <polygon points="360,58 380,78 360,98 340,78" fill="#e8c23a" opacity="0.75"/>
+        <polygon points="60,192 80,212 60,232 40,212"  fill="#e8c23a" opacity="0.75"/>
+        <polygon points="360,192 380,212 360,232 340,212" fill="#e8c23a" opacity="0.75"/>
+        <circle cx="60" cy="78" r="6" fill="#8b1a1a" opacity="0.6"/>
+        <circle cx="360" cy="78" r="6" fill="#8b1a1a" opacity="0.6"/>
+        <circle cx="60" cy="212" r="6" fill="#8b1a1a" opacity="0.6"/>
+        <circle cx="360" cy="212" r="6" fill="#8b1a1a" opacity="0.6"/>
+        <!-- symmetry lines -->
+        <line x1="210" y1="26" x2="210" y2="264" stroke="#1a6b5a" stroke-width="2.5" stroke-dasharray="9,5" opacity="0.92"/>
+        <line x1="26" y1="145" x2="394" y2="145" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="9,5" opacity="0.78"/>
+        <!-- labels -->
+        <rect x="216" y="30" width="72" height="19" rx="4" fill="#1a6b5a" opacity="0.85"/>
+        <text x="252" y="43" font-size="11" fill="#fff" font-family="serif" font-weight="bold" text-anchor="middle">Vertical ↕</text>
+        <rect x="298" y="129" width="92" height="19" rx="4" fill="#8b1a1a" opacity="0.85"/>
+        <text x="344" y="142" font-size="11" fill="#fff" font-family="serif" font-weight="bold" text-anchor="middle">Horizontal ↔</text>
+      </svg>
+    </div>
+    <p style="font-size:13px;color:var(--ink-light);font-style:italic;">The dashed lines show lines of symmetry — the pattern is the same on both sides of each line.</p>
+  </div>
+
+  <div class="card">
+    <h2>Extending and Shortening Patterns</h2>
+    <p>Every pattern has a <strong>constant</strong> — a rule that never changes.</p>
+    <p>We <strong>extend</strong> a pattern by following the rule to make it longer.<br>
+       We <strong>shorten</strong> a pattern by removing pieces to make it shorter.</p>
+    <div class="orn">✦ ✦ ✦</div>
+    <p style="font-size:14px;color:var(--ink-light);text-align:center;">👈 Tap a button in the sidebar to start an activity!</p>
+  </div>
+</section>
+
+
+<!-- ═══ KEY WORDS ═══ -->
+<section id="keywords" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Key Words</div>
+    <h1>Vocabulary</h1>
+  </div>
+  <p style="margin-bottom:16px;font-size:14.5px;color:var(--ink-light);">Tap each word card to reveal its meaning.</p>
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    <div class="kw-card" onclick="toggleDef(this)">a constant
+      <div class="kw-def">A rule in a pattern that <em>never changes</em>. For example: always adding 4 squares, or always repeating the same colours in the same order.</div>
+    </div>
+    <div class="kw-card" onclick="toggleDef(this)">extend
+      <div class="kw-def">To make a pattern <em>longer</em> by continuing the rule — adding more steps that follow the same constant.</div>
+    </div>
+    <div class="kw-card" onclick="toggleDef(this)">shorten
+      <div class="kw-def">To make a pattern <em>shorter</em> by removing steps while still following the constant rule.</div>
+    </div>
+    <div class="kw-card" onclick="toggleDef(this)">symmetry
+      <div class="kw-def">When a shape or pattern has a <em>mirror line</em> — one side looks exactly like a reflection of the other.</div>
+    </div>
+    <div class="kw-card" onclick="toggleDef(this)">vertical line of symmetry ↕
+      <div class="kw-def">A line going <em>up and down</em>. The left half of the pattern is a perfect mirror of the right half.</div>
+    </div>
+    <div class="kw-card" onclick="toggleDef(this)">horizontal line of symmetry ↔
+      <div class="kw-def">A line going <em>left and right</em>. The top half of the pattern is a perfect mirror of the bottom half.</div>
+    </div>
+  </div>
+  <div class="orn" style="margin-top:24px;">✦ ✦ ✦</div>
+  <div class="card" style="margin-top:16px;">
+    <h3>Quick Check</h3>
+    <p>Which word means "a rule that <em>never changes</em> in a pattern"?</p>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:11px;">
+      <button class="tool-btn" onclick="kwCheck(this,'no')">extend</button>
+      <button class="tool-btn" onclick="kwCheck(this,'ok')">a constant</button>
+      <button class="tool-btn" onclick="kwCheck(this,'no')">shorten</button>
+      <button class="tool-btn" onclick="kwCheck(this,'no')">symmetry</button>
+    </div>
+    <div class="feedback" id="kw-fb"></div>
+  </div>
+</section>
+
+
+<!-- ═══ EXTEND ═══ -->
+<section id="extend" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Activity 1</div>
+    <h1>Extend a Pattern</h1>
+  </div>
+  <div class="card">
+    <h2>Colour Pattern</h2>
+    <p>This pattern repeats four colours in the same order — that is the constant.<br>
+       <strong>Select a colour</strong> below, then <strong>tap the empty squares</strong> to complete the next four.</p>
+    <div class="cp-row" style="margin:12px 0;">
+      <span class="cp-label">Colour →</span>
+      <button class="cp-btn sel" style="background:#e8793a;" onclick="pickColor('orange',this)"  title="Orange"></button>
+      <button class="cp-btn"     style="background:#2a6cb5;" onclick="pickColor('blue-sq',this)" title="Blue"></button>
+      <button class="cp-btn"     style="background:#e8c23a;" onclick="pickColor('yellow',this)"  title="Yellow"></button>
+      <button class="cp-btn"     style="background:#b52a2a;" onclick="pickColor('red-sq',this)"  title="Red"></button>
+      <button class="cp-btn erase" onclick="pickColor('erase',this)" title="Erase">✕</button>
+    </div>
+    <div id="extend-row" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0;">
+      <div class="sq orange"></div>
+      <div class="sq blue-sq"></div>
+      <div class="sq yellow"></div>
+      <div class="sq red-sq"></div>
+      <div class="sq orange"></div>
+      <div class="sq blue-sq"></div>
+      <div class="sq yellow"></div>
+      <div class="sq red-sq"></div>
+      <span style="font-size:26px;color:var(--gold);margin:0 4px;line-height:1;flex-shrink:0;">→</span>
+      <div class="sq empty" onclick="placeSq(this)">?</div>
+      <div class="sq empty" onclick="placeSq(this)">?</div>
+      <div class="sq empty" onclick="placeSq(this)">?</div>
+      <div class="sq empty" onclick="placeSq(this)">?</div>
+    </div>
+    <div class="feedback" id="ext-fb"></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;">
+      <button class="act-btn gold" onclick="checkExtend()">Check ✦</button>
+      <button class="act-btn red"  onclick="resetExtend()">Reset</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>What is the constant in this pattern?</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="tool-btn" onclick="mcCheck(this,'no','ext-const-fb')">Add 1 square each time</button>
+      <button class="tool-btn" onclick="mcCheck(this,'ok','ext-const-fb')">Repeat: Orange → Blue → Yellow → Red</button>
+      <button class="tool-btn" onclick="mcCheck(this,'no','ext-const-fb')">Add 2 squares each time</button>
+    </div>
+    <div class="feedback" id="ext-const-fb"></div>
+  </div>
+</section>
+
+
+<!-- ═══ REDUCE ═══ -->
+<section id="reduce" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Activity 2</div>
+    <h1>Reduce a Pattern</h1>
+  </div>
+  <div class="card">
+    <h2>Starting with 16 Squares</h2>
+    <p>The constant is: <em>subtract 4 squares each time</em>.<br>
+       Tap <strong>Remove 4</strong> to shorten the pattern and watch the sequence grow.</p>
+    <div id="reduce-grid"></div>
+    <div class="seq-display">Squares left: <span class="big" id="r-count">16</span></div>
+    <div style="font-family:'Lora',serif;font-size:13.5px;color:var(--ink-light);font-style:italic;margin-bottom:12px;" id="r-seq">Sequence: 16 → ...</div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;">
+      <button class="act-btn red"  id="remove-btn" onclick="removeSquares()">Remove 4 ➖</button>
+      <button class="act-btn gold" onclick="resetReduce()">Reset 🔄</button>
+    </div>
+    <div class="feedback" id="reduce-done-fb"></div>
+  </div>
+  <div class="card">
+    <h3>What is the constant in this pattern?</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="tool-btn" onclick="mcCheck(this,'no','red-const-fb')">Add 4 squares each time</button>
+      <button class="tool-btn" onclick="mcCheck(this,'ok','red-const-fb')">Subtract 4 squares each time</button>
+      <button class="tool-btn" onclick="mcCheck(this,'no','red-const-fb')">Divide by 2 each time</button>
+    </div>
+    <div class="feedback" id="red-const-fb"></div>
+  </div>
+</section>
+
+
+<!-- ═══ CLOUDS ═══ -->
+<section id="clouds" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Activity 3</div>
+    <h1>Cloud Pattern</h1>
+  </div>
+  <div class="card">
+    <h2>Extend the Cloud Pattern</h2>
+    <p>The pattern starts with <strong>1 cloud</strong>. Each step adds <strong>1 more cloud</strong> — that is the constant.</p>
+    <p>Study the steps below, then <strong>complete the number sentences</strong>.</p>
+    <div id="cloud-visual" style="margin:14px 0;"></div>
+    <div class="cloud-steps">
+      <div class="cloud-row"><span class="num-eq">Step 1: &nbsp;1</span></div>
+      <div class="cloud-row">
+        <span class="num-eq">Step 2: &nbsp;1 + 1 =</span>
+        <input class="ans-input" id="c1" type="number" min="0" max="20" placeholder="?">
+      </div>
+      <div class="cloud-row">
+        <span class="num-eq">Step 3: &nbsp;2 + 1 =</span>
+        <input class="ans-input" id="c2" type="number" min="0" max="20" placeholder="?">
+      </div>
+      <div class="cloud-row">
+        <span class="num-eq">Step 4: &nbsp;3 + 1 =</span>
+        <input class="ans-input" id="c3" type="number" min="0" max="20" placeholder="?">
+      </div>
+      <div class="cloud-row">
+        <span class="num-eq" style="font-weight:600;">Next step will have:</span>
+        <input class="ans-input" id="c4" type="number" min="0" max="20" placeholder="?">
+        <span style="font-size:14px;color:var(--ink-light);">clouds</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:6px;">
+      <button class="act-btn gold" onclick="checkClouds()">Check Answers ✦</button>
+      <button class="act-btn red"  onclick="resetClouds()">Reset</button>
+    </div>
+    <div class="feedback" id="cloud-fb"></div>
+  </div>
+  <div class="card">
+    <h3>What is the constant in this cloud pattern?</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button class="tool-btn" onclick="mcCheck(this,'no','cloud-const-fb')">Add 2 clouds each time</button>
+      <button class="tool-btn" onclick="mcCheck(this,'ok','cloud-const-fb')">Add 1 cloud each time</button>
+      <button class="tool-btn" onclick="mcCheck(this,'no','cloud-const-fb')">Remove 1 cloud each time</button>
+    </div>
+    <div class="feedback" id="cloud-const-fb"></div>
+  </div>
+</section>
+
+
+<!-- ═══ SYMMETRY ═══ -->
+<section id="symmetry" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Activity 4</div>
+    <h1>Lines of Symmetry</h1>
+  </div>
+  <div class="card">
+    <h2>Explore the Hexagon Pattern</h2>
+    <p>The pattern already has <strong>vertical symmetry</strong> — left mirrors right. Use the buttons to reveal the symmetry lines, then tap <strong>"Complete it!"</strong> to add the missing shapes so it also has horizontal symmetry.</p>
+    <div class="sym-toolbar">
+      <button class="tool-btn" id="vline-btn" onclick="toggleLine('v')">Show Vertical ↕</button>
+      <button class="tool-btn" id="hline-btn" onclick="toggleLine('h')">Show Horizontal ↔</button>
+      <button class="act-btn teal" onclick="makeSymmetrical()" style="padding:9px 18px;font-size:12px;">Complete it! ✦</button>
+      <button class="tool-btn danger" onclick="resetSym()">Reset</button>
+    </div>
+    <canvas id="sym-canvas" width="440" height="300"></canvas>
+    <div class="feedback" id="sym-fb" style="margin-top:10px;"></div>
+  </div>
+  <div class="card">
+    <h3>Quick question</h3>
+    <p>A <strong>vertical</strong> line of symmetry goes…</p>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px;">
+      <button class="tool-btn" onclick="mcCheck(this,'ok','sym-q-fb')">Up and down ↕</button>
+      <button class="tool-btn" onclick="mcCheck(this,'no','sym-q-fb')">Left and right ↔</button>
+      <button class="tool-btn" onclick="mcCheck(this,'no','sym-q-fb')">Diagonally ↗</button>
+    </div>
+    <div class="feedback" id="sym-q-fb"></div>
+  </div>
+</section>
+
+
+<!-- ═══ STAMP ═══ -->
+<section id="stamp" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Activity 5</div>
+    <h1>Make Your Own Pattern!</h1>
+  </div>
+  <div class="card">
+    <h2>Stamp Shapes on the Grid</h2>
+    <p>Pick a shape and a colour, then <strong>tap the grid</strong> to stamp it. Try to create a pattern with <em>both</em> vertical and horizontal symmetry. Tap <strong>"Show Symmetry Lines"</strong> to check your work!</p>
+    <div class="stamp-palette" style="margin-top:12px;">
+      <button class="stamp-opt sel" onclick="pickStamp('hex',this)" aria-label="Hexagon">
+        <svg width="38" height="34" viewBox="0 0 38 34"><polygon points="19,2 36,11 36,23 19,32 2,23 2,11" fill="#2a6cb5" stroke="#1a4d8a" stroke-width="1.5"/></svg>
+      </button>
+      <button class="stamp-opt" onclick="pickStamp('sq',this)" aria-label="Square">
+        <svg width="34" height="34" viewBox="0 0 34 34"><rect x="4" y="4" width="26" height="26" rx="3" fill="#e8793a" stroke="#c4551a" stroke-width="1.5"/></svg>
+      </button>
+      <button class="stamp-opt" onclick="pickStamp('tri',this)" aria-label="Triangle">
+        <svg width="34" height="34" viewBox="0 0 34 34"><polygon points="17,4 32,30 2,30" fill="#b52a2a" stroke="#8a1a1a" stroke-width="1.5"/></svg>
+      </button>
+      <button class="stamp-opt" onclick="pickStamp('dia',this)" aria-label="Diamond">
+        <svg width="34" height="34" viewBox="0 0 34 34"><polygon points="17,3 32,17 17,31 2,17" fill="#e8c23a" stroke="#c49a1a" stroke-width="1.5"/></svg>
+      </button>
+      <button class="stamp-opt" onclick="pickStamp('circ',this)" aria-label="Circle">
+        <svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="#1a6b5a" stroke="#0f4d3a" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+    <div class="cp-row" style="margin-bottom:12px;">
+      <span class="cp-label">Colour →</span>
+      <button class="cp-btn sel" style="background:#2a6cb5;" onclick="pickStampColor('#2a6cb5',this)" aria-label="Blue"></button>
+      <button class="cp-btn" style="background:#e8793a;" onclick="pickStampColor('#e8793a',this)" aria-label="Orange"></button>
+      <button class="cp-btn" style="background:#e8c23a;" onclick="pickStampColor('#e8c23a',this)" aria-label="Yellow"></button>
+      <button class="cp-btn" style="background:#b52a2a;" onclick="pickStampColor('#b52a2a',this)" aria-label="Red"></button>
+      <button class="cp-btn" style="background:#1a6b5a;" onclick="pickStampColor('#1a6b5a',this)" aria-label="Green"></button>
+      <button class="cp-btn erase" onclick="pickStampColor('erase',this)" aria-label="Undo last">✕</button>
+    </div>
+    <canvas id="stamp-canvas" width="440" height="280"></canvas>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;">
+      <button class="act-btn teal" onclick="showSymLines()">Show Symmetry Lines ✦</button>
+      <button class="act-btn red"  onclick="clearStamp()">Clear 🔄</button>
+    </div>
+    <div class="feedback tip" id="stamp-fb" style="display:none;">Does your pattern look the same on both sides of each line? If yes — great work! You made a symmetrical pattern! 🎉</div>
+  </div>
+</section>
+
+
+<!-- ═══ QUIZ ═══ -->
+<section id="quiz" class="section">
+  <div class="lesson-header">
+    <div class="unit-badge">Review Quiz</div>
+    <h1>Check What You Know!</h1>
+  </div>
+
+  <div class="score-wrap">
+    <span class="score-label">Score: <strong id="q-score">0</strong> / 5</span>
+    <div class="score-track"><div class="score-fill" id="score-fill"></div></div>
+  </div>
+  <div class="pip-row">
+    <div class="pip" id="pip-1"></div>
+    <div class="pip" id="pip-2"></div>
+    <div class="pip" id="pip-3"></div>
+    <div class="pip" id="pip-4"></div>
+    <div class="pip" id="pip-5"></div>
+    <span style="font-size:12px;color:var(--ink-light);font-style:italic;margin-left:6px;">Answer all 5 questions</span>
+  </div>
+
+  <div class="q-card" id="q1">
+    <div class="q-text">1. A pattern starts with 20 squares. The constant is "subtract 4 each time." How many squares are left after 2 steps?</div>
+    <div class="q-opts">
+      <button class="q-opt" onclick="ansQ(1,this,false)">10 squares</button>
+      <button class="q-opt" onclick="ansQ(1,this,false)">16 squares</button>
+      <button class="q-opt" onclick="ansQ(1,this,true)">12 squares</button>
+      <button class="q-opt" onclick="ansQ(1,this,false)">8 squares</button>
+    </div>
+    <div class="q-fb" id="fb1"></div>
+  </div>
+
+  <div class="q-card" id="q2">
+    <div class="q-text">2. What does it mean to <em>extend</em> a pattern?</div>
+    <div class="q-opts">
+      <button class="q-opt" onclick="ansQ(2,this,false)">Make it shorter by removing steps</button>
+      <button class="q-opt" onclick="ansQ(2,this,true)">Make it longer by following the constant rule</button>
+      <button class="q-opt" onclick="ansQ(2,this,false)">Change the rule of the pattern</button>
+      <button class="q-opt" onclick="ansQ(2,this,false)">Remove all the shapes</button>
+    </div>
+    <div class="q-fb" id="fb2"></div>
+  </div>
+
+  <div class="q-card" id="q3">
+    <div class="q-text">3. A cloud pattern goes: 1, 2, 3, 4 … What is the constant?</div>
+    <div class="q-opts">
+      <button class="q-opt" onclick="ansQ(3,this,false)">Multiply by 2 each time</button>
+      <button class="q-opt" onclick="ansQ(3,this,false)">Add 2 clouds each time</button>
+      <button class="q-opt" onclick="ansQ(3,this,true)">Add 1 cloud each time</button>
+      <button class="q-opt" onclick="ansQ(3,this,false)">Subtract 1 cloud each time</button>
+    </div>
+    <div class="q-fb" id="fb3"></div>
+  </div>
+
+  <div class="q-card" id="q4">
+    <div class="q-text">4. A <strong>horizontal</strong> line of symmetry means the pattern looks the same…</div>
+    <div class="q-opts">
+      <button class="q-opt" onclick="ansQ(4,this,false)">On the left side and the right side</button>
+      <button class="q-opt" onclick="ansQ(4,this,true)">On the top half and the bottom half</button>
+      <button class="q-opt" onclick="ansQ(4,this,false)">Diagonally across the corners</button>
+    </div>
+    <div class="q-fb" id="fb4"></div>
+  </div>
+
+  <div class="q-card" id="q5">
+    <div class="q-text">5. Which pattern has <strong>BOTH</strong> vertical and horizontal symmetry? Tap it!</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;align-items:flex-start;">
+      <!-- A: correct — 4-fold cross -->
+      <div>
+        <svg class="q5-img" id="q5a" width="90" height="90" viewBox="0 0 90 90" onclick="ansQ(5,this,true)" role="button" tabindex="0" aria-label="Pattern A">
+          <circle cx="45" cy="45" r="16" fill="#2a6cb5"/>
+          <rect x="34" y="8"  width="22" height="22" fill="#e8793a"/>
+          <rect x="34" y="60" width="22" height="22" fill="#e8793a"/>
+          <rect x="8"  y="34" width="22" height="22" fill="#e8c23a"/>
+          <rect x="60" y="34" width="22" height="22" fill="#e8c23a"/>
+        </svg>
+        <div style="text-align:center;font-family:'Cinzel',serif;font-size:11px;color:var(--ink-light);margin-top:4px;">A</div>
+      </div>
+      <!-- B: wrong — asymmetric -->
+      <div>
+        <svg class="q5-img" id="q5b" width="90" height="90" viewBox="0 0 90 90" onclick="ansQ(5,this,false)" role="button" tabindex="0" aria-label="Pattern B">
+          <rect x="8"  y="8"  width="24" height="24" fill="#e8793a"/>
+          <rect x="58" y="32" width="24" height="24" fill="#2a6cb5"/>
+          <rect x="8"  y="58" width="24" height="24" fill="#e8c23a"/>
+          <circle cx="68" cy="18" r="10" fill="#b52a2a"/>
+        </svg>
+        <div style="text-align:center;font-family:'Cinzel',serif;font-size:11px;color:var(--ink-light);margin-top:4px;">B</div>
+      </div>
+      <!-- C: wrong — vertical only -->
+      <div>
+        <svg class="q5-img" id="q5c" width="90" height="90" viewBox="0 0 90 90" onclick="ansQ(5,this,false)" role="button" tabindex="0" aria-label="Pattern C">
+          <polygon points="45,6 84,45 45,84 6,45" fill="#8b1a1a"/>
+          <circle cx="28" cy="22" r="9" fill="#e8c23a"/>
+          <circle cx="62" cy="22" r="9" fill="#e8c23a"/>
+          <rect   x="36" y="60" width="18" height="18" fill="#f5edd6"/>
+        </svg>
+        <div style="text-align:center;font-family:'Cinzel',serif;font-size:11px;color:var(--ink-light);margin-top:4px;">C</div>
+      </div>
+    </div>
+    <div class="q-fb" id="fb5"></div>
+  </div>
+
+  <div id="quiz-final">
+    <span class="final-stars" id="final-stars"></span>
+    <div class="final-title" id="final-title"></div>
+    <div class="final-sub"   id="final-sub"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ── NAVIGATION ── */
+function go(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('main').scrollTop = 0;
+  if (id==='reduce')   buildReduceGrid();
+  if (id==='clouds')   buildClouds();
+  if (id==='symmetry') initSym();
+  if (id==='stamp')    initStamp();
+}
+
+/* ── SHARED ── */
+function showFb(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = 'feedback ' + type;
+  el.innerHTML = msg;
+  el.style.display = 'block';
+}
+
+function mcCheck(btn, type, fbId) {
+  const card = btn.closest('.card') || btn.closest('.q-card');
+  card.querySelectorAll('.tool-btn').forEach(b => { b.style.color=''; });
+  if (type==='ok') {
+    btn.style.color = 'var(--teal)';
+    showFb(fbId, 'ok', '✅ Correct! Well done.');
+  } else {
+    btn.style.color = 'var(--red)';
+    showFb(fbId, 'no', '❌ Not quite — look carefully and try again!');
+  }
+}
+
+/* ── KEY WORDS ── */
+function toggleDef(el) {
+  const d = el.querySelector('.kw-def');
+  d.style.display = d.style.display === 'block' ? 'none' : 'block';
+}
+function kwCheck(btn, type) {
+  document.querySelectorAll('#keywords .tool-btn').forEach(b => b.style.color='');
+  if (type==='ok') {
+    btn.style.color='var(--teal)';
+    showFb('kw-fb','ok','✅ Correct! A constant is a rule that never changes in a pattern.');
+  } else {
+    btn.style.color='var(--red)';
+    showFb('kw-fb','no','❌ Try again! Think: what part of the pattern always stays the same?');
+  }
+}
+
+/* ── EXTEND ── */
+let activeColor = 'orange';
+const ORDER = ['orange','blue-sq','yellow','red-sq'];
+
+function pickColor(col, btn) {
+  activeColor = col;
+  document.querySelectorAll('#extend .cp-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function placeSq(sq) {
+  if (activeColor === 'erase') {
+    sq.className = 'sq empty';
+    sq.textContent = '?';
+    sq.onclick = function(){ placeSq(this); };
+    return;
+  }
+  sq.className = 'sq ' + activeColor + ' placed';
+  sq.textContent = '';
+  // Allow re-tapping to erase if erase mode is on
+  sq.onclick = function(){ if(activeColor==='erase'){ sq.className='sq empty'; sq.textContent='?'; sq.onclick=function(){placeSq(this);}; } };
+}
+function checkExtend() {
+  const allSqs = Array.from(document.querySelectorAll('#extend-row .sq'));
+  const answerSqs = allSqs.slice(-4);
+  const empties = answerSqs.filter(s => s.classList.contains('empty'));
+  if (empties.length > 0) {
+    showFb('ext-fb','tip','⚠️ Fill in all 4 empty squares first!');
+    return;
+  }
+  const allOk = answerSqs.every((sq,i) => sq.classList.contains(ORDER[i]));
+  if (allOk) {
+    showFb('ext-fb','ok','🌟 Excellent! Orange → Blue → Yellow → Red repeats perfectly. You found the constant!');
+  } else {
+    showFb('ext-fb','no','❌ Not quite. Look at the first 8 squares — the four colours always repeat in the same order.');
+  }
+}
+function resetExtend() {
+  document.querySelectorAll('#extend-row .sq').forEach(sq => {
+    if (sq.classList.contains('placed') || sq.classList.contains('empty')) {
+      sq.className = 'sq empty';
+      sq.textContent = '?';
+      sq.onclick = function(){ placeSq(this); };
+    }
+  });
+  document.getElementById('ext-fb').style.display = 'none';
+  document.getElementById('ext-const-fb').style.display = 'none';
+}
+
+/* ── REDUCE ── */
+let rStep=0, rLeft=16, rSeq=[16];
+// Removal order: corners → edges → centre, for a 4×4 grid
+const REM = [0,3,12,15, 1,2,4,8, 7,11,13,14, 5,6,9,10];
+
+function buildReduceGrid() {
+  const g = document.getElementById('reduce-grid');
+  g.innerHTML = '';
+  for (let i=0;i<16;i++) {
+    const sq = document.createElement('div');
+    sq.className='rsq'; sq.id='rsq-'+i;
+    g.appendChild(sq);
+  }
+  rStep=0; rLeft=16; rSeq=[16];
+  document.getElementById('r-count').textContent = 16;
+  document.getElementById('r-seq').textContent   = 'Sequence: 16 → ...';
+  document.getElementById('remove-btn').disabled = false;
+  document.getElementById('reduce-done-fb').style.display = 'none';
+}
+function removeSquares() {
+  if (rLeft<=0) return;
+  const start = rStep * 4;
+  for (let i=start; i<Math.min(start+4,16); i++) {
+    const el = document.getElementById('rsq-'+REM[i]);
+    if (el) el.classList.add('gone');
+  }
+  rStep++; rLeft-=4; if(rLeft<0)rLeft=0;
+  rSeq.push(rLeft);
+  document.getElementById('r-count').textContent = rLeft;
+  document.getElementById('r-seq').textContent   = 'Sequence: ' + rSeq.join(' → ');
+  if (rLeft<=0) {
+    document.getElementById('remove-btn').disabled = true;
+    showFb('reduce-done-fb','ok','🌟 Done! 16 → 12 → 8 → 4 → 0. The constant was: subtract 4 each time.');
+  }
+}
+function resetReduce() { buildReduceGrid(); }
+
+/* ── CLOUDS ── */
+function cloudSVG() {
+  return `<svg width="50" height="38" viewBox="0 0 50 38" style="display:inline-block;vertical-align:middle;">
+    <ellipse cx="25" cy="27" rx="19" ry="9" fill="#b0d4e8"/>
+    <ellipse cx="15" cy="24" rx="10" ry="8" fill="#cce8f4"/>
+    <ellipse cx="25" cy="19" rx="12" ry="10" fill="#cce8f4"/>
+    <ellipse cx="35" cy="22" rx="10" ry="8" fill="#cce8f4"/>
+    <ellipse cx="25" cy="21" rx="17" ry="8" fill="#e8f4fc"/>
+  </svg>`;
+}
+function buildClouds() {
+  const d = document.getElementById('cloud-visual');
+  d.innerHTML = '';
+  for (let n=1;n<=4;n++) {
+    const row = document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;';
+    let html='';
+    for(let c=0;c<n;c++) html+=cloudSVG();
+    html+=`<span style="font-family:'Cinzel',serif;font-size:13px;color:var(--ink-light);margin-left:8px;">= ${n}</span>`;
+    row.innerHTML=html;
+    d.appendChild(row);
+  }
+  ['c1','c2','c3','c4'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.value=''; el.className='ans-input';
+  });
+  document.getElementById('cloud-fb').style.display='none';
+  document.getElementById('cloud-const-fb').style.display='none';
+}
+function checkClouds() {
+  const answers={c1:2,c2:3,c3:4,c4:5};
+  let score=0;
+  for(const [id,val] of Object.entries(answers)){
+    const inp=document.getElementById(id);
+    inp.className = parseInt(inp.value)===val ? 'ans-input correct' : 'ans-input wrong';
+    if(parseInt(inp.value)===val) score++;
+  }
+  if(score===4){
+    showFb('cloud-fb','ok','🌟 Perfect! 1+1=2, 2+1=3, 3+1=4, and the next step has 5 clouds!');
+  } else {
+    showFb('cloud-fb','no',`${score}/4 correct. Remember: each step adds exactly 1 cloud. Check the red boxes.`);
+  }
+}
+function resetClouds() { buildClouds(); }
+
+/* ── SYMMETRY CANVAS ── */
+let showV=false, showH=false, symDone=false;
+
+const SYM_TOP=[
+  {x:155,y:90, r:32,fill:'#e8c23a',sk:'#c49a1a'},
+  {x:220,y:90, r:32,fill:'#8b1a1a',sk:'#5a0f0f'},
+  {x:285,y:90, r:32,fill:'#e8c23a',sk:'#c49a1a'},
+];
+const SYM_MID=[
+  {x:100,y:150,r:32,fill:'#2a6cb5',sk:'#1a4d8a'},
+  {x:155,y:150,r:32,fill:'#8b1a1a',sk:'#5a0f0f'},
+  {x:220,y:150,r:32,fill:'#f5edd6',sk:'#c4a45a'},
+  {x:285,y:150,r:32,fill:'#8b1a1a',sk:'#5a0f0f'},
+  {x:340,y:150,r:32,fill:'#2a6cb5',sk:'#1a4d8a'},
+];
+const SYM_BOT=[
+  {x:155,y:210,r:32,fill:'#e8c23a',sk:'#c49a1a'},
+  {x:220,y:210,r:32,fill:'#8b1a1a',sk:'#5a0f0f'},
+  {x:285,y:210,r:32,fill:'#e8c23a',sk:'#c49a1a'},
+];
+
+function initSym(){
+  showV=false; showH=false; symDone=false;
+  document.getElementById('vline-btn').classList.remove('active');
+  document.getElementById('hline-btn').classList.remove('active');
+  document.getElementById('sym-fb').style.display='none';
+  drawSym();
+}
+
+function drawHexShape(ctx,cx,cy,r,fill,stroke){
+  ctx.beginPath();
+  for(let i=0;i<6;i++){
+    const a=Math.PI/180*(60*i-30);
+    const x=cx+r*Math.cos(a), y=cy+r*Math.sin(a);
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=1.5; ctx.stroke();
+}
+
+function drawSym(){
+  const canvas=document.getElementById('sym-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff8f0'; ctx.fillRect(0,0,W,H);
+
+  const shapes=[...SYM_TOP,...SYM_MID,...(symDone?SYM_BOT:[])];
+  shapes.forEach(s=>drawHexShape(ctx,s.x,s.y,s.r,s.fill,s.sk));
+
+  ctx.save();
+  ctx.setLineDash([10,6]);
+  if(showV){
+    ctx.beginPath(); ctx.moveTo(220,15); ctx.lineTo(220,H-15);
+    ctx.strokeStyle='#1a6b5a'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#1a6b5a'; ctx.font='bold 12px serif';
+    ctx.fillText('Vertical ↕',228,30);
+    ctx.setLineDash([10,6]);
+  }
+  if(showH){
+    ctx.beginPath(); ctx.moveTo(18,150); ctx.lineTo(W-18,150);
+    ctx.strokeStyle='#8b1a1a'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#8b1a1a'; ctx.font='bold 12px serif';
+    ctx.fillText('Horizontal ↔',22,143);
+    ctx.setLineDash([10,6]);
+  }
+  ctx.restore();
+}
+function toggleLine(dir){
+  if(dir==='v'){ showV=!showV; document.getElementById('vline-btn').classList.toggle('active',showV); }
+  else          { showH=!showH; document.getElementById('hline-btn').classList.toggle('active',showH); }
+  drawSym();
+}
+function makeSymmetrical(){
+  symDone=true; drawSym();
+  showFb('sym-fb','ok','✅ The pattern now has horizontal symmetry too! Top half = bottom half, and left half = right half.');
+}
+function resetSym(){ initSym(); }
+
+/* ── STAMP CANVAS ── */
+let sType='hex', sColor='#2a6cb5', stamps=[], showingSymLines=false;
+
+function pickStamp(type,btn){
+  sType=type;
+  document.querySelectorAll('.stamp-opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function pickStampColor(col,btn){
+  sColor=col;
+  document.querySelectorAll('#stamp .cp-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function initStamp(){
+  const old=document.getElementById('stamp-canvas');
+  const fresh=old.cloneNode(true);
+  old.parentNode.replaceChild(fresh,old);
+  fresh.addEventListener('click',stampClick);
+  fresh.addEventListener('touchend',stampTouch,{passive:false});
+  stamps=[]; showingSymLines=false;
+  document.getElementById('stamp-fb').style.display='none';
+  redrawStamp();
+}
+function stampClick(e){
+  const r=e.currentTarget.getBoundingClientRect();
+  doStamp(e.clientX-r.left, e.clientY-r.top);
+}
+function stampTouch(e){
+  e.preventDefault();
+  const r=e.currentTarget.getBoundingClientRect();
+  const t=e.changedTouches[0];
+  doStamp(t.clientX-r.left, t.clientY-r.top);
+}
+function doStamp(px,py){
+  if(sColor==='erase'){ if(stamps.length>0){stamps.pop();redrawStamp();} return; }
+  stamps.push({x:Math.round(px/40)*40, y:Math.round(py/40)*40, type:sType, color:sColor});
+  redrawStamp();
+}
+function redrawStamp(){
+  const canvas=document.getElementById('stamp-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff8f0'; ctx.fillRect(0,0,W,H);
+  // Grid dots
+  ctx.fillStyle='rgba(184,134,11,0.18)';
+  for(let x=40;x<W;x+=40)
+    for(let y=40;y<H;y+=40){
+      ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fill();
+    }
+  stamps.forEach(s=>drawStampShape(ctx,s));
+  if(showingSymLines){
+    const cx=W/2,cy=H/2;
+    ctx.save(); ctx.setLineDash([10,6]); ctx.lineWidth=2.5;
+    ctx.strokeStyle='#1a6b5a';
+    ctx.beginPath(); ctx.moveTo(cx,10); ctx.lineTo(cx,H-10); ctx.stroke();
+    ctx.strokeStyle='#8b1a1a';
+    ctx.beginPath(); ctx.moveTo(10,cy); ctx.lineTo(W-10,cy); ctx.stroke();
+    ctx.restore(); ctx.setLineDash([]);
+    ctx.font='bold 12px serif';
+    ctx.fillStyle='#1a6b5a'; ctx.fillText('Vertical',cx+6,24);
+    ctx.fillStyle='#8b1a1a'; ctx.fillText('Horizontal',14,cy-6);
+  }
+}
+function drawStampShape(ctx,s){
+  ctx.fillStyle=s.color; ctx.strokeStyle=darken(s.color); ctx.lineWidth=1.5;
+  const {x,y}=s;
+  if(s.type==='hex'){ drawHexShape(ctx,x,y,18,s.color,darken(s.color)); }
+  else if(s.type==='sq'){
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x-16,y-16,32,32,4); else ctx.rect(x-16,y-16,32,32);
+    ctx.fill(); ctx.stroke();
+  } else if(s.type==='tri'){
+    ctx.beginPath(); ctx.moveTo(x,y-18); ctx.lineTo(x+18,y+15); ctx.lineTo(x-18,y+15);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if(s.type==='dia'){
+    ctx.beginPath(); ctx.moveTo(x,y-18); ctx.lineTo(x+18,y); ctx.lineTo(x,y+18); ctx.lineTo(x-18,y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if(s.type==='circ'){
+    ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  }
+}
+function darken(hex){
+  const n=parseInt(hex.replace('#',''),16);
+  return `rgb(${Math.max(0,((n>>16)&0xff)-45)},${Math.max(0,((n>>8)&0xff)-45)},${Math.max(0,(n&0xff)-45)})`;
+}
+function showSymLines(){ showingSymLines=true; redrawStamp(); document.getElementById('stamp-fb').style.display='block'; }
+function clearStamp(){ stamps=[];showingSymLines=false;document.getElementById('stamp-fb').style.display='none';redrawStamp(); }
+
+/* ── QUIZ ── */
+let qScore=0;
+const qAnswered={};
+const HINTS={
+  1:'❌ Hint: 20 − 4 = 16 (step 1), then 16 − 4 = 12 (step 2).',
+  2:'❌ Hint: "Extend" means to make it LONGER by following the rule.',
+  3:'❌ Hint: Count the clouds — 1, 2, 3, 4. Each is exactly 1 more.',
+  4:'❌ Hint: Think of the horizon — horizontal ↔ means top = bottom.',
+  5:'❌ Hint: Pattern A has shapes in all four directions from the centre — both lines give equal halves.'
+};
+const CORRECTS={
+  1:'✅ Correct! Step 1: 20 − 4 = 16. Step 2: 16 − 4 = 12.',
+  2:'✅ Correct! Extend means make it longer by following the constant.',
+  3:'✅ Correct! Each step adds exactly 1 cloud.',
+  4:'✅ Correct! Horizontal symmetry: the top half mirrors the bottom half.',
+  5:'✅ Pattern A has both symmetry lines — it is the same left/right AND top/bottom!'
+};
+
+function ansQ(n,btn,correct){
+  if(qAnswered[n]) return;
+  qAnswered[n]=true;
+  const card=document.getElementById('q'+n);
+  card.querySelectorAll('.q-opt,.q5-img').forEach(b=>{b.style.pointerEvents='none';b.style.cursor='default';});
+  const fb=document.getElementById('fb'+n);
+  fb.classList.add('show');
+  if(correct){
+    btn.classList.add('correct');
+    fb.classList.add('ok');
+    fb.textContent=CORRECTS[n];
+    qScore++;
+    document.getElementById('q-score').textContent=qScore;
+    document.getElementById('score-fill').style.width=(qScore/5*100)+'%';
+    document.getElementById('pip-'+n).classList.add('done');
+  } else {
+    btn.classList.add('wrong');
+    fb.classList.add('no');
+    fb.textContent=HINTS[n];
+    if(n===5) document.getElementById('q5a').classList.add('correct');
+  }
+  if(Object.keys(qAnswered).length===5) setTimeout(showFinal,700);
+}
+
+function showFinal(){
+  const el=document.getElementById('quiz-final');
+  el.style.display='block';
+  const rows=[
+    {s:'⭐⭐⭐',t:'Outstanding!',  d:'You have mastered patterns and symmetry!'},
+    {s:'⭐⭐⭐',t:'Excellent!',     d:'Brilliant work — full marks!'},
+    {s:'⭐⭐',  t:'Great Job!',     d:'4 out of 5 — just one to review.'},
+    {s:'⭐⭐',  t:'Good Effort!',   d:'Keep going — practise the activities again.'},
+    {s:'⭐',   t:'Keep Trying!',   d:'Go back to the activities and try once more.'},
+    {s:'⭐',   t:'Keep Going!',    d:'Review each activity carefully — you can do it!'},
+  ];
+  const d=rows[5-qScore]||rows[0];
+  document.getElementById('final-stars').textContent=d.s;
+  document.getElementById('final-title').textContent=d.t;
+  document.getElementById('final-sub').textContent='Score: '+qScore+'/5 — '+d.d;
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ── INIT on load ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  buildReduceGrid();
+  buildClouds();
+  initSym();
+  initStamp();
+});
+</script>
+</body>
+</html>
